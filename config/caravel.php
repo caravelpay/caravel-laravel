@@ -24,6 +24,11 @@ return [
     // exchange-rate movement until you convert your USDC. A percentage, 0 to 5; 0 charges the plain amount.
     'fx_buffer' => env('CARAVEL_FX_BUFFER', 0),
 
+    // Test mode (1.2.3): new checkouts are test checkouts (no real payment; their pay page has a test panel), and test
+    // webhooks are dispatched (with Checkout::isTest() true). Off: test webhooks are acknowledged and never dispatched.
+    // While it is on, show Caravel Pay only to your own team: a test checkout must never fulfil a real order.
+    'test_mode' => (bool) env('CARAVEL_TEST_MODE', false),
+
     // API origin. Leave empty for production; staging only: an https origin or http://127.0.0.1:port.
     'api_base' => env('CARAVEL_API_BASE', ''),
 

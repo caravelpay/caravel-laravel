@@ -132,6 +132,10 @@ Event::listen(fn (CheckoutExpired $e) => Order::byCheckout($e->checkoutId())->ca
 Each event has `$checkout` (the re-fetched object), `$eventId`, `$eventType`, `$merchantId` and the
 helpers `checkoutId()`, `orderId()`, `status()`, `amount()`, `paidAmount()`, `txHash()`, `payouts()`.
 
+## Test mode
+
+From version 1.2.3: `CARAVEL_TEST_MODE=true` makes `Caravel::createCheckout()` create test checkouts (no real payment; their page has a test panel), and the webhook route dispatches test events (`CaravelPay\Checkout::isTest($event->checkout)` is true). With it off, test webhooks are acknowledged and never dispatched. While it is on, show Caravel Pay only to your own team, and never fulfil an order from a test checkout. See https://caravelpay.app/docs/test-mode
+
 ## Configuration
 
 | `.env` | Default | |

@@ -2,7 +2,7 @@
     "name": "caravelpay/caravel-laravel",
     "description": "Caravel Pay for Laravel: hosted card checkouts paid out in USDC on Polygon, signed webhooks verified by middleware, events for paid/underpaid/expired/review.",
     "type": "library",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "license": "MIT",
     "keywords": ["laravel", "payments", "usdc", "polygon", "webhooks", "caravel pay"],
     "require": {

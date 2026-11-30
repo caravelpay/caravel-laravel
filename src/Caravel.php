@@ -20,7 +20,7 @@ use CaravelPay\Http\TransportInterface;
  */
 class Caravel
 {
-    public const VERSION = '1.2.2';
+    public const VERSION = '1.2.3';
 
     private Credentials $credentials;
     /** @var array<string, mixed> */
@@ -31,6 +31,8 @@ class Caravel
     private string $feeMode;
     /** Margin added to checkouts that aren't priced in US dollars, in basis points ("caravel.fx_buffer", a percentage). */
     private int $fxBufferBps;
+    /** Test mode (1.2.3): new checkouts are test checkouts. */
+    private bool $testMode;
 
     /**
      * @param array<string, mixed>     $config    The "caravel" config.
@@ -42,6 +44,7 @@ class Caravel
         $this->credentials = Credentials::fromConfig($config);
         $this->feeMode = FeeMode::normalize($config['fee_mode'] ?? null);
         $this->fxBufferBps = Currency::bufferBps($config['fx_buffer'] ?? 0);
+        $this->testMode = true === ($config['test_mode'] ?? false) || in_array((string) ($config['test_mode'] ?? ''), ['1', 'true', 'on', 'yes'], true);
         $this->options = array_filter([
             'api_base' => trim((string) ($config['api_base'] ?? '')) ?: null,
             'timeout' => isset($config['timeout']) ? (int) $config['timeout'] : null,
@@ -80,6 +83,11 @@ class Caravel
     }
 
     /** The configured exchange-rate buffer in basis points (CARAVEL_FX_BUFFER is a percentage: "1.5" is 150). 0 by default. */
+    public function testMode(): bool
+    {
+        return $this->testMode;
+    }
+
     public function fxBufferBps(): int
     {
         return $this->fxBufferBps;
@@ -104,6 +112,10 @@ class Caravel
         $currency = $params['currency'] ?? Currency::USD;
         if ($this->fxBufferBps > 0 && Currency::USD !== $currency && !array_key_exists('fx_buffer_bps', $params)) {
             $params['fx_buffer_bps'] = $this->fxBufferBps;
+        }
+        // Test mode: a test checkout unless the call says otherwise. Off, nothing is added.
+        if ($this->testMode && !array_key_exists('test', $params)) {
+            $params['test'] = true;
         }
         return $this->client()->createCheckout($params, $options);
     }

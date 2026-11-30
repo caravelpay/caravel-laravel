@@ -86,6 +86,11 @@ final class WebhookHandler
             return ['status' => 503, 'body' => ['error' => 'verification_pending']];
         }
         $status = (string) $checkout['status'];
+        // Test mode (1.2.3): a TEST checkout's webhook is dispatched only while test mode is on (listeners see
+        // Checkout::isTest() true and must never fulfil a real order from it); otherwise it is acknowledged and dropped.
+        if (\CaravelPay\Checkout::isTest($checkout) && !$this->caravel->testMode()) {
+            return ['status' => 200, 'body' => ['received' => true, 'ignored' => true, 'test' => true]];
+        }
         if (!isset(self::EVENTS[$status])) {
             return ['status' => 200, 'body' => ['received' => true, 'result' => $status]];
         }
